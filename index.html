@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🌾 Rustico Farms | Book Farm Stays & Rural Experiences</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">🌾 RUSTICO FARMS</div>
+  <nav>
+    <a href="#" onclick="showPage('home'); return false;">🏠 Home</a>
+    <a href="#" onclick="showPage('farms'); return false;">🏡 Farm Stays</a>
+    <a href="#" onclick="showPage('activities'); return false;">🎨 Experiences</a>
+    <a href="#" onclick="showPage('feedback'); return false;">💬 Feedback</a>
+    <a href="#" onclick="showPage('cart'); return false;">🛒 Cart <span id="cartCount" class="badge">0</span></a>
+    <div id="authSection"></div>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME PAGE -->
+  <div id="homePage" class="page active-page">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>🌾 Escape to Nature's Magic</h1>
+        <p>Experience authentic farm life, organic food, starry nights, and village tales</p>
+        <div class="hero-buttons">
+          <button class="btn" onclick="showPage('farms')"> Explore Farm Stays</button>
+          <button class="btn btn-outline" onclick="showPage('activities')"> Discover Experiences</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <div class="stat-card"><div class="stat-number" id="stat1">0</div><div class="stat-label">🏠 Farm Stays</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat2">0</div><div class="stat-label">🎉 Experiences</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat3">0</div><div class="stat-label">⭐ Guest Rating</div></div>
+      <div class="stat-card"><div class="stat-number" id="stat4">0</div><div class="stat-label">👨‍🌾 Happy Guests</div></div>
+    </div>
+    
+    <div class="welcome-card">
+      <h3> Welcome to Rustico Farms</h3>
+      <div id="welcomeMessage"></div>
+    </div>
+
+    <!-- LIVE API STATUS CARD - FULLY RESTORED -->
+    <div class="api-status-card" onclick="fetchAPIStatus()">
+      <div class="api-indicator">
+        <span>🌾</span> Rustico Farms Live Feed
+        <span id="apiStatusIcon">🟢</span>
+      </div>
+      <p style="margin-top: 8px; font-size: 0.8rem;">Click to check for latest farm updates</p>
+      <div id="latestUpdate" style="margin-top: 6px; font-weight: 500; color: #c97e2c;"></div>
+      <div id="apiResponsePreview" class="api-response-preview"></div>
+    </div>
+
+    <!-- ATTRACTIONS SECTION - FULLY RESTORED -->
+    <div style="background: rgba(255, 248, 239, 0.95); border-radius: 32px; padding: 1.5rem; margin-top: 1rem;">
+      <h3> Popular Attractions Near Our Farms</h3>
+      <p style="margin-bottom: 0.8rem;">Click "Get Directions" to open Google Maps</p>
+      <button class="btn" onclick="showOriginalAttractions()">📍 Show Nearby Attractions</button>
+      <div id="attractionsGrid" class="attractions-grid"></div>
+    </div>
+  </div>
+
+  <!-- FARMS PAGE with SEARCH OPTION -->
+  <div id="farmsPage" class="page">
+    <h2>🏡 Farm Stays (16 Amazing Properties)</h2>
+    
+    <!-- Search Bar for Farms -->
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="farmSearchInput" placeholder="Search by name, location, or features..." onkeyup="filterFarms()">
+        <button class="clear-search" onclick="clearFarmSearch()">✖</button>
+      </div>
+      <div id="farmSearchResult" class="search-result-count"></div>
+    </div>
+    
+    <div id="farmsGrid" class="farm-grid"></div>
+  </div>
+
+  <!-- ACTIVITIES PAGE with SEARCH OPTION -->
+  <div id="activitiesPage" class="page">
+    <h2>🎨 Rural Experiences (8 Unique Activities)</h2>
+    
+    <!-- Search Bar for Activities -->
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="activitySearchInput" placeholder="Search by name, category, or description..." onkeyup="filterActivitiesList()">
+        <button class="clear-search" onclick="clearActivitySearch()">✖</button>
+      </div>
+      <div id="activitySearchResult" class="search-result-count"></div>
+    </div>
+    
+    <div class="category-tabs">
+      <div class="cat-tab active" onclick="filterActivitiesByCategory('all')">All</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Workshop')">Workshops</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Festival')">Festivals</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Adventure')">Adventure</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Wellness')">Wellness</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Food')">Food</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Art')">Art</div>
+      <div class="cat-tab" onclick="filterActivitiesByCategory('Farm Life')">Farm Life</div>
+    </div>
+    <div id="activitiesGrid" class="activity-grid"></div>
+  </div>
+
+  <!-- FEEDBACK PAGE -->
+  <div id="feedbackPage" class="page">
+    <div class="feedback-page-container">
+      <h2>💬 Share Your Farm Experience</h2>
+      <p style="margin-bottom: 1.5rem; color: #666;">Your feedback helps us grow and serve you better!</p>
+      
+      <div class="feedback-stats" id="feedbackStats">
+        <div class="avg-rating" id="avgRatingDisplay">0.0</div>
+        <div>Average Rating</div>
+        <div id="totalReviewsDisplay" style="margin-top: 5px;">0 Reviews</div>
+      </div>
+      
+      <div class="rating-stars" id="ratingStars">
+        <button class="star-btn" data-rating="1">★</button>
+        <button class="star-btn" data-rating="2">★</button>
+        <button class="star-btn" data-rating="3">★</button>
+        <button class="star-btn" data-rating="4">★</button>
+        <button class="star-btn" data-rating="5">★</button>
+      </div>
+      
+      <input type="text" id="feedbackName" class="feedback-name-input" placeholder="Your name (optional)">
+      <textarea id="feedbackText" class="feedback-input" rows="4" placeholder="Tell us about your experience at Rustico Farms..."></textarea>
+      <button class="submit-feedback" onclick="submitFeedback()">📝 Submit Feedback</button>
+      
+      <div class="reviews-container">
+        <h4 style="margin-bottom: 12px; color: #2c4a2e;">⭐ Guest Reviews</h4>
+        <div id="reviewsList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Search Bar for Activities -->
+<div class="search-container">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="activitySearchInput" placeholder="Search by name, category, or description..." onkeyup="filterActivitiesList()">
+    <button class="clear-search" onclick="clearActivitySearch()">✖</button>
+  </div>
+  <div class="price-filter-row">
+    <label>💰 Price Range:</label>
+    <select id="activityPriceFilter" onchange="updateActivityPriceRange()">
+      <option value="any">All Prices</option>
+      <option value="0-300">Under ₹300</option>
+      <option value="300-500">₹300 - ₹500</option>
+      <option value="500-700">₹500 - ₹700</option>
+      <option value="700+">₹700 & Above</option>
+    </select>
+  </div>
+  <div id="activitySearchResult" class="search-result-count"></div>
+</div>
+
+  <!-- CART PAGE -->
+  <div id="cartPage" class="page">
+    <div class="cart-panel">
+      <h2>🛒 Your Booking Cart</h2>
+      <div id="cartItemsList"></div>
+      <div class="cart-total"><span>Total Amount:</span><span id="cartTotalAmount">₹0</span></div>
+      <button class="clear-cart-btn" onclick="clearCart()">🗑️ Clear Cart</button>
+      
+      <div id="bookingSection" style="display: none;">
+        <div class="booking-form">
+          <h3> Guest Details</h3>
+          <div class="form-group"><label>Full Name *</label><input type="text" id="guestName" placeholder="Enter your full name"></div>
+          <div class="form-group"><label>Phone Number *</label><input type="tel" id="guestPhone" placeholder="10-digit mobile number"></div>
+          <div class="form-group"><label>Email ID</label><input type="email" id="guestEmail" placeholder="your@email.com"></div>
+          <h3> Select Payment Method</h3>
+          <div class="payment-option" onclick="selectPayment('payAtFarm')">💰 Pay at Farm</div>
+          <div class="payment-option" onclick="selectPayment('card')">💳 Credit/Debit Card</div>
+          <div class="payment-option" onclick="selectPayment('upi')">📱 UPI</div>
+          <div id="cardDetails" class="payment-details"><div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456"></div></div>
+          <div id="upiDetails" class="payment-details"><div class="form-group"><label>UPI ID</label><input type="text" placeholder="yourname@okhdfcbank"></div></div>
+          <button class="book-btn" onclick="confirmBooking()"> Confirm Booking & Pay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modals -->
+<div id="farmModal" class="modal"><div class="modal-content"><div id="farmModalContent"></div><button class="close-modal" onclick="closeFarmModal()">Close</button></div></div>
+<div id="loginModal" class="modal"><div class="modal-content"><h3>Welcome to Rustico Farms</h3><input type="text" id="loginName" placeholder="Your Name"><input type="password" id="loginPass" placeholder="Password"><input type="text" id="apiKeyInput" placeholder="API Key" value="rustico-api-2024"><button onclick="doLoginWithJWT()" class="btn">Login</button><button onclick="closeLoginModal()" style="margin-top:10px;">Cancel</button></div></div>
+<div id="successModal" class="success-modal"><div class="success-content"><div>✅</div><h2>Booking Confirmed!</h2><div id="successDetails"></div><button class="close-success" onclick="closeSuccessModal()">Continue →</button></div></div>
+
+<footer>
+  🧑‍💻 Developed by <strong>Nethra P</strong> — Rustico Farms | 16 Farm Stays | 8 Experiences
+  <div class="footer-time" id="footerClock">🕒 --:--:-- IST</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
